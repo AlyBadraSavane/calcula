@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const i=html.indexOf('function cohNum('),j=html.indexOf('function renderCoh(',i);
+const ctx={nf:max=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:max})};vm.createContext(ctx);
+vm.runInContext(html.slice(i,j)+'\nthis.api={cohNum,cohCompute,cohMoney,cohRatioTxt};',ctx);
+const A=ctx.api,C=v=>JSON.parse(JSON.stringify(A.cohCompute(v)));
+const sp=s=>s.replace(/[  ]/g,' ');
+test('exemple 1 : 5 × 70 $ = 20 %, règle respectée',()=>{const r=C(['70','70','70','70','70']);
+  assert.equal(r.total,35000);assert.equal(r.best,7000);assert.equal(r.required,35000);assert.equal(r.remaining,0);assert.equal(r.ok,true);assert.equal(sp(A.cohRatioTxt(r.ratio,r.ok)),'20 %');});
+test('exemple 2 : 100/50/50/50/50 = 33,33 %, 200 $ restants',()=>{const r=C(['100','50','50','50','50']);
+  assert.equal(r.total,30000);assert.equal(r.required,50000);assert.equal(r.remaining,20000);assert.equal(r.ok,false);assert.equal(sp(A.cohRatioTxt(r.ratio,r.ok)),'33,33 %');});
+test('journées négatives et à zéro jamais gagnantes, champs vides ignorés',()=>{const r=C(['-50','0','100','','40','-0,01']);
+  assert.equal(r.n,5);assert.equal(r.wins,2);assert.equal(r.total,8999);});
+test('pas de jour gagnant : statut neutre',()=>{const r=C(['0','-10','']);assert.equal(r.hasWin,false);assert.equal(r.ratio,null);assert.equal(r.required,null);});
+test('juste au-dessus de 20 % : non respectée et jamais affichée « 20 % »',()=>{const r=C(['70,01','70','70','70','70']);
+  assert.equal(r.ok,false);assert.notEqual(sp(A.cohRatioTxt(r.ratio,r.ok)),'20 %');});
+test('saisie : virgule, point, milliers, signe moins typographique',()=>{
+  assert.equal(A.cohNum('12,5'),12.5);assert.equal(A.cohNum('1.234,56'),1234.56);assert.equal(A.cohNum('1,234.56'),1234.56);
+  assert.equal(A.cohNum('1 234,56'),1234.56);assert.equal(A.cohNum('−20'),-20);assert.equal(A.cohNum('-'),null);assert.equal(A.cohNum('12abc'),null);});
+test('décimales exactes au centime',()=>{const r=C(['0,1','0,2']);assert.equal(r.total,30);assert.equal(sp(A.cohMoney(r.total)),'0,30 $');});

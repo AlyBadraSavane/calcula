@@ -24,19 +24,19 @@
   --bg:#e7eaf0; --glow:#ffffff; --fg:#141926; --fg2:#586177; --fg3:#8a93a6;
   --surface:rgba(255,255,255,.7); --line:rgba(20,30,50,.10); --hi:rgba(255,255,255,.95); --shadow:rgba(30,40,70,.28);
   --key-a:#ffffff; --key-b:#f0f2f8; --fn-a:#dde2ec; --fn-b:#cdd4e2;
-  --accent:#9a6b12; --chip:rgba(154,107,18,.1); --sheet:rgba(247,248,252,.94); --eq-a:#f4d684; --eq-b:#c0903a; --eq-ink:#2a1c05; --danger:#c43d3d;
+  --accent:#9a6b12; --chip:rgba(154,107,18,.1); --sheet:rgba(247,248,252,.94); --eq-a:#f4d684; --eq-b:#c0903a; --eq-ink:#2a1c05; --danger:#c43d3d; --ok:#2e7d4f; --warn:#b5611a;
   --f-display:'Sora','Helvetica Neue',Arial,sans-serif; --f-body:'Manrope','Helvetica Neue',Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#090b10; --glow:#1b2436; --fg:#eef1f7; --fg2:#8d97ab; --fg3:#5d6678;
   --surface:rgba(255,255,255,.05); --line:rgba(255,255,255,.09); --hi:rgba(255,255,255,.09); --shadow:rgba(0,0,0,.65);
   --key-a:#242a39; --key-b:#171b26; --fn-a:#344056; --fn-b:#222b3c;
-  --accent:#e8c46c; --chip:rgba(232,196,108,.1); --sheet:rgba(20,25,38,.94); --eq-a:#f6dc92; --eq-b:#b8873a; --eq-ink:#2a1c05; --danger:#ff7b7b; color-scheme:dark}}
+  --accent:#e8c46c; --chip:rgba(232,196,108,.1); --sheet:rgba(20,25,38,.94); --eq-a:#f6dc92; --eq-b:#b8873a; --eq-ink:#2a1c05; --danger:#ff7b7b; --ok:#6fd39a; --warn:#f2a45e; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#090b10; --glow:#1b2436; --fg:#eef1f7; --fg2:#8d97ab; --fg3:#5d6678;
   --surface:rgba(255,255,255,.05); --line:rgba(255,255,255,.09); --hi:rgba(255,255,255,.09); --shadow:rgba(0,0,0,.65);
   --key-a:#242a39; --key-b:#171b26; --fn-a:#344056; --fn-b:#222b3c;
-  --accent:#e8c46c; --chip:rgba(232,196,108,.1); --sheet:rgba(20,25,38,.94); --eq-a:#f6dc92; --eq-b:#b8873a; --eq-ink:#2a1c05; --danger:#ff7b7b; color-scheme:dark}
+  --accent:#e8c46c; --chip:rgba(232,196,108,.1); --sheet:rgba(20,25,38,.94); --eq-a:#f6dc92; --eq-b:#b8873a; --eq-ink:#2a1c05; --danger:#ff7b7b; --ok:#6fd39a; --warn:#f2a45e; color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -264,6 +264,41 @@ summary::-webkit-details-marker{display:none}
 #p-calc.multi #pad{flex:0 0 auto;grid-template-rows:repeat(5,clamp(40px,6.2vh,52px));gap:8px;min-height:0;max-height:none}
 #p-calc.multi #pad .k{font-size:1.25rem;border-radius:16px}
 #p-calc.multi .screens{min-height:150px}
+/* module cohérence 20 % : tient sur un écran, la liste des journées défile seule */
+.scroll.fill{flex:1;min-height:0;display:flex;flex-direction:column}
+.card.coh{flex:1 0 auto;min-height:0;gap:7px;padding:12px 14px}
+.scroll.fill .card.coh{flex:0 1 auto;min-height:0}
+.coh-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.coh-top h2{font:500 .98rem var(--f-display);margin:0;white-space:nowrap}
+.coh-status{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:12px;font-size:.78rem;font-weight:600;line-height:1.35;border:1px solid var(--line);color:var(--fg2)}
+.coh-status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--fg3)}
+.coh-status.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.coh-status.ok::before{background:var(--ok)}
+.coh-status.ko{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.coh-status.ko::before{background:var(--warn)}
+.coh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.coh-t{border:1px solid var(--line);border-radius:12px;padding:5px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.coh-t .n{font-size:.66rem;font-weight:600;color:var(--fg2);line-height:1.25}
+.coh-t .v{font:400 .95rem var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.25}
+.coh-t .v.ok{color:var(--ok)}.coh-t .v.ko{color:var(--warn)}
+.coh-t.main .v{font-size:1.05rem;font-weight:600}
+.coh-t small{font-size:.62rem;font-weight:600;color:var(--fg3)}
+.coh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.coh-days{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:84px;flex:0 1 auto;scrollbar-width:none;padding:2px}
+.scroll:not(.fill) .coh-days{flex:none}
+.coh-days::-webkit-scrollbar{display:none}
+.coh-day{display:grid;grid-template-columns:3.3em minmax(0,1fr) 34px 34px;align-items:center;gap:7px;flex:none}
+.coh-days{gap:5px}
+.coh-day .wrap{position:relative}
+.coh-day .in{width:100%;font:400 1rem var(--f-display);font-variant-numeric:tabular-nums;padding:3px 28px 3px 10px;height:34px;user-select:text;-webkit-user-select:text}
+.coh-day .suf{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--fg3);font-size:.8rem;pointer-events:none}
+.coh-day.best .lbl{color:var(--accent)}
+.ico.sm{width:34px;height:34px;flex:none;font-size:1rem;font-weight:600}
+.ico.sm svg{width:16px;height:16px}
+.coh-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.coh-actions .link{padding:4px 0}
+.coh-reset{color:var(--fg2)!important}.coh-reset.arm{color:var(--danger)!important}
+.coh .note{margin:0;font-size:.68rem;line-height:1.4}
 @media (max-height:700px){.expr{font-size:2.3rem}.k{font-size:1.3rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1824,6 +1859,94 @@ const TOOLS=[
    out:v=>{const tip=v.t*v.p/100;return[{l:'Par personne',v:(v.t+tip)/v.n,main:1},{l:'Pourboire',v:tip},{l:'Total avec pourboire',v:v.t+tip}];}}
 ];
 ['ticket','settings'].forEach(id=>{const i=TOOLS.findIndex(t=>t.id===id);if(i>=0)TOOLS.push(TOOLS.splice(i,1)[0]);});
+/* ---------- cohérence 20 % (Upcomers) : profits regroupés par journée ---------- */
+const COH_KEY='calc.coh';
+function cohNum(s){
+  let t=String(s).replace(/[−–]/g,'-').replace(/[\s$]/g,'');
+  const c=t.lastIndexOf(','),d=t.lastIndexOf('.');
+  if(c>=0&&d>=0){const dec=c>d?',':'.';t=t.split(dec===','?'.':',').join('').replace(dec,'.');}
+  else if((t.match(/[.,]/g)||[]).length>1)t=t.replace(/[.,]/g,'');
+  else t=t.replace(',','.');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?parseFloat(t):null;
+}
+const cohCents=s=>{const v=cohNum(s);return v==null||!isFinite(v)?null:Math.round(v*100)||0;};
+function cohCompute(vals){
+  const idx=[];vals.forEach((s,i)=>{const c=cohCents(s);if(c!=null)idx.push([i,c]);});
+  const days=idx.map(x=>x[1]);
+  const total=days.reduce((a,b)=>a+b,0);
+  let best=null,bestI=-1;idx.forEach(([i,c])=>{if(best==null||c>best){best=c;bestI=i;}});
+  const wins=days.filter(c=>c>0).length;
+  const hasWin=best!=null&&best>0;
+  const required=hasWin?best*5:null;
+  const ratio=hasWin&&total>0?best/total*100:null;
+  const ok=hasWin&&total>0&&best*5<=total;
+  const remaining=hasWin?Math.max(0,required-total):null;
+  return{n:days.length,total,best,bestI,wins,ratio,required,remaining,ok,hasWin};
+}
+const cohMoneyF=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cohMoneyI=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const cohMoney=c=>c==null?'—':(c%100===0?cohMoneyI:cohMoneyF).format(c/100)+' $';
+function cohRatioTxt(r,ok){if(r==null)return '—';let v=Math.round(r*100)/100;if(!ok&&v<=20)v=20.01;return nf(2).format(v)+' %';}
+function renderCoh(box){
+  let days=store.get(COH_KEY,null);
+  if(!Array.isArray(days)||!days.length)days=['','','','',''];
+  days=days.map(v=>typeof v==='string'?v:'');
+  const save=()=>store.set(COH_KEY,days);
+  box.innerHTML='<div class="coh-top"><h2>Cohérence 20 % – Upcomers</h2></div>'+
+    '<div class="coh-status" role="status" aria-live="polite"></div><div class="coh-grid"></div>'+
+    '<div class="coh-h"><span class="lbl">Profit net du jour (trades cumulés)</span><span class="lbl" id="coh-count"></span></div>'+
+    '<div class="coh-days"></div>'+
+    '<div class="coh-actions"><button class="link" id="coh-add">+ Ajouter une journée</button><button class="link coh-reset" id="coh-reset">Réinitialiser</button></div>'+
+    '<p class="note">Outil non officiel, sans lien avec Upcomers. Le nombre de jours gagnants exigé est une condition distincte du ratio de 20 %.</p>';
+  const list=box.querySelector('.coh-days'),grid=box.querySelector('.coh-grid'),stat=box.querySelector('.coh-status');
+  const DEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function rows(){
+    list.innerHTML='';
+    days.forEach((v,i)=>{
+      const r=document.createElement('div');r.className='coh-day';
+      const id='coh-d'+i;
+      r.innerHTML='<label class="lbl" for="'+id+'">Jour '+(i+1)+'</label><div class="wrap"><input class="in" id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="suf">$</span></div>'+
+        '<button class="ico sm" aria-label="Changer le signe du jour '+(i+1)+' (journée en perte)">±</button><button class="ico sm" aria-label="Supprimer le jour '+(i+1)+'">'+DEL+'</button>';
+      const inp=r.querySelector('input');inp.value=v;
+      inp.addEventListener('input',()=>{days[i]=inp.value;save();calc();});
+      const[sg,del]=r.querySelectorAll('button');
+      sg.addEventListener('click',()=>{buzz();const t=inp.value.trim();inp.value=/^[-−–]/.test(t)?t.replace(/^[-−–]\s*/,''):'-'+t;days[i]=inp.value;save();calc();});
+      del.addEventListener('click',()=>{buzz();days.splice(i,1);if(!days.length)days.push('');save();rows();calc();});
+      list.appendChild(r);
+    });
+  }
+  function calc(){
+    const R=cohCompute(days);
+    box.querySelector('#coh-count').textContent=days.length+' j';
+    list.querySelectorAll('.coh-day').forEach((r,i)=>r.classList.toggle('best',R.hasWin&&i===R.bestI));
+    stat.classList.remove('ok','ko');
+    if(!R.hasWin){stat.textContent='Saisissez au moins une journée gagnante.';}
+    else if(R.ok){stat.classList.add('ok');stat.textContent='Règle des 20 % respectée';}
+    else{stat.classList.add('ko');stat.textContent='Non respectée : encore '+cohMoney(R.remaining)+' (max '+cohMoney(R.best)+'/jour)';}
+    const O=[
+      {l:'Ratio',v:cohRatioTxt(R.ratio,R.ok),main:1,cls:R.hasWin?(R.ok?'ok':'ko'):''},
+      {l:'Profit total',v:cohMoney(R.n?R.total:null)},
+      {l:'Meilleur jour',v:R.hasWin?cohMoney(R.best):'—'},
+      {l:'Requis (× 5)',v:cohMoney(R.required)},
+      {l:'Reste à faire',v:R.hasWin?cohMoney(R.remaining):'—'},
+      {l:'Jours gagnants',v:R.wins+' / '+R.n}
+    ];
+    grid.innerHTML='';
+    O.forEach(o=>{const d=document.createElement('div');d.className='coh-t'+(o.main?' main':'');
+      d.innerHTML='<span class="n"></span><span class="v"></span>';d.querySelector('.n').textContent=o.l;
+      const v=d.querySelector('.v');v.textContent=o.v;if(o.cls)v.classList.add(o.cls);
+      if(o.sub){const s=document.createElement('small');s.textContent=o.sub;d.appendChild(s);}
+      grid.appendChild(d);});
+  }
+  box.querySelector('#coh-add').addEventListener('click',()=>{buzz();days.push('');save();rows();calc();const ins=list.querySelectorAll('input');const last=ins[ins.length-1];list.scrollTop=list.scrollHeight;last.focus({preventScroll:true});});
+  let armT=0;const rb=box.querySelector('#coh-reset');
+  rb.addEventListener('click',()=>{buzz();
+    if(!rb.classList.contains('arm')){rb.classList.add('arm');rb.textContent='Toucher encore pour effacer';clearTimeout(armT);armT=setTimeout(()=>{rb.classList.remove('arm');rb.textContent='Réinitialiser';},3000);return;}
+    clearTimeout(armT);rb.classList.remove('arm');rb.textContent='Réinitialiser';
+    days=['','','','',''];save();rows();calc();});
+  rows();calc();
+}
+TOOLS.unshift({id:'coh',name:'Cohérence 20 %',special:renderCoh});
 let toolId=store.get('calc.tool','pct');
 const toolChips=$('#tool-chips'),toolBox=$('#tool');
 TOOLS.forEach(t=>{const b=document.createElement('button');b.className='chip';b.dataset.id=t.id;b.textContent=t.name;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>setTool(t.id));toolChips.appendChild(b);});
@@ -1831,6 +1954,7 @@ function setTool(id){
   toolId=TOOLS.some(t=>t.id===id)?id:'pct';store.set('calc.tool',toolId);
   const t=TOOLS.find(x=>x.id===toolId);
   toolChips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.id===toolId)));
+  toolBox.classList.toggle('coh',t.id==='coh');toolBox.parentElement.classList.toggle('fill',t.id==='coh');
   if(t.special){t.special(toolBox);return;}
   toolBox.innerHTML='<p class="sub" style="margin:0 0 4px">'+t.desc+'</p><div class="fields"></div><div class="outs"></div>';
   const fb=toolBox.querySelector('.fields'),ob=toolBox.querySelector('.outs');
